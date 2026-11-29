@@ -5,9 +5,9 @@ import { execFileSync } from "node:child_process";
 
 export const RtkPlugin = async () => ({
   "tool.execute.before": async (input, output) => {
-    if (input.tool !== "bash" && input.tool !== "shell") return;
+    if (!["bash", "shell"].includes(input.tool?.toLowerCase())) return;
     const command = output.args?.command;
-    if (!command || command.includes("rtk")) return;
+    if (!command || /^rtk(\s|$)/.test(command.trim())) return;
     try {
       const out = execFileSync("rtk", ["hook", "opencode", command], {
         encoding: "utf8",
